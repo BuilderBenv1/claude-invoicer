@@ -31,6 +31,8 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
   const billableWeeks = weeks.filter((w) => w.activeMs > 0 || w.billed || w.adjustHours !== 0);
   const stepH = Math.round((roundIncrementMin / 60) * 100) / 100;
   const isArchived = client.archived === 1;
+  const totalMs = weeks.reduce((sum, w) => sum + w.activeMs, 0);
+  const totalAdjustHours = weeks.reduce((sum, w) => sum + w.adjustHours, 0);
 
   return (
     <div className="space-y-10">
@@ -42,6 +44,15 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
           <h1 className="text-2xl font-semibold">{client.name}</h1>
           <div className="text-xs text-slate-500">
             {formatMoney(client.hourlyRate, client.currency)}/hr default · weeks Mon–Sun ({settings.timezone})
+          </div>
+          <div className="mt-1 text-sm text-slate-300">
+            Total hours: <span className="font-semibold">{formatDuration(totalMs)}</span>
+            {totalAdjustHours !== 0 && (
+              <span className="ml-2 text-xs text-amber-300">
+                adj {totalAdjustHours > 0 ? '+' : ''}
+                {Math.round(totalAdjustHours * 100) / 100}h
+              </span>
+            )}
           </div>
         </div>
       </header>
@@ -157,6 +168,13 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
                   );
                 })}
               </tbody>
+              <tfoot>
+                <tr className="border-t border-slate-700 font-semibold">
+                  <td className="py-2">Total</td>
+                  <td className="py-2 text-right">{formatDuration(totalMs)}</td>
+                  <td colSpan={3} />
+                </tr>
+              </tfoot>
             </table>
           )}
         </div>
